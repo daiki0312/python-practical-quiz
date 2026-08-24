@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python 3 実践試験｜模擬問題</title>
+  <style>
+    :root {
+      --ink: #19231f;
+      --muted: #637069;
+      --paper: rgba(255, 255, 252, .92);
+      --line: #d9e1dc;
+      --green: #176b52;
+      --green-dark: #0e4d3b;
+      --green-pale: #e9f5ef;
+      --amber: #f2b84b;
+      --red: #ba443d;
+      --red-pale: #fff0ee;
+      --shadow: 0 18px 60px rgba(28, 57, 45, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", sans-serif;
+      background:
+        radial-gradient(circle at 8% 8%, rgba(242, 184, 75, .24), transparent 24rem),
+        radial-gradient(circle at 92% 88%, rgba(23, 107, 82, .16), transparent 28rem),
+        #f3f4ed;
+    }
+
+    button { font: inherit; }
+
+    .app-shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      color: white;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      font-size: 18px;
+      background: var(--green);
+      box-shadow: 0 9px 24px rgba(23, 107, 82, .24);
+    }
+
+    .brand-name { font-weight: 800; letter-spacing: -.02em; }
+    .brand-sub { margin-top: 3px; color: var(--muted); font-size: 12px; }
+
+    .reset-button {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 16px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .58);
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .reset-button:hover { color: var(--ink); border-color: #aebbb4; background: white; }
+
+    .exam-tabs {
+      display: flex;
+      gap: 8px;
+      margin: -6px 0 22px;
+      padding: 6px;
+      width: fit-content;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .58);
+    }
+
+    .exam-tab {
+      min-width: 118px;
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 18px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      font-weight: 780;
+      transition: .18s ease;
+    }
+
+    .exam-tab:hover { color: var(--green); background: var(--green-pale); }
+    .exam-tab.active { color: white; background: var(--green); box-shadow: 0 6px 16px rgba(23, 107, 82, .2); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .sidebar, .quiz-card, .result-card {
+      border: 1px solid rgba(213, 222, 216, .9);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      border-radius: 24px;
+      padding: 20px;
+    }
+
+    .progress-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+    .progress-label strong { color: var(--ink); }
+
+    .progress-track {
+      height: 8px;
+      margin: 11px 0 18px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e6ebe7;
+    }
+
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green), #4fa47f); transition: width .3s ease; }
+    .mini-title { margin: 0 0 12px; font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+
+    .question-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+
+    .jump-button {
+      aspect-ratio: 1;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--muted);
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      transition: .15s ease;
+    }
+
+    .jump-button:hover { border-color: var(--green); color: var(--green); }
+    .jump-button.current { outline: 2px solid var(--green); outline-offset: 1px; color: var(--green); font-weight: 800; }
+    .jump-button.answered { color: white; border-color: var(--green); background: var(--green); }
+    .jump-button.wrong { border-color: var(--red); background: var(--red); }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 15px; color: var(--muted); font-size: 11px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+    .dot.correct { background: var(--green); }
+    .dot.wrong { background: var(--red); }
+
+    .quiz-card { border-radius: 28px; overflow: hidden; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 22px 28px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(249, 251, 248, .74);
+    }
+
+    .question-number { font-size: 13px; color: var(--muted); }
+    .question-number strong { color: var(--green); font-size: 18px; }
+
+    .topic-pill { padding: 7px 11px; border-radius: 999px; color: var(--green-dark); background: var(--green-pale); font-size: 12px; font-weight: 700; }
+
+    .question-body { padding: 30px 34px 34px; }
+    .instruction { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+
+    .stem {
+      margin: 0;
+      font-size: clamp(19px, 2.2vw, 25px);
+      line-height: 1.7;
+      letter-spacing: .01em;
+      font-weight: 760;
+      white-space: pre-line;
+    }
+
+    pre {
+      margin: 20px 0 0;
+      padding: 18px 20px;
+      overflow-x: auto;
+      border: 1px solid #d9e5de;
+      border-radius: 16px;
+      color: #173b2f;
+      background: #f3f8f5;
+      font: 14px/1.7 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: pre;
+    }
+
+    .note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--amber);
+      border-radius: 0 12px 12px 0;
+      color: #5e4d2a;
+      background: #fff8e7;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+
+    .choices { display: grid; gap: 12px; margin-top: 28px; }
+
+    .choice {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) 26px;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      padding: 15px 17px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: var(--ink);
+      background: white;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+
+    .choice:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--green); background: #fbfefc; }
+    .choice:disabled { cursor: default; }
+
+    .choice-letter {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--muted);
+      background: #f7f8f5;
+      font-weight: 800;
+    }
+
+    .choice-text { line-height: 1.65; white-space: pre-wrap; }
+    .choice-icon { text-align: center; font-weight: 900; }
+    .choice.selected { border-color: var(--green); background: var(--green-pale); }
+    .choice.selected .choice-letter { color: var(--green-dark); border-color: var(--green); background: white; }
+    .choice.correct { border-color: var(--green); background: var(--green-pale); }
+    .choice.correct .choice-letter { color: white; border-color: var(--green); background: var(--green); }
+    .choice.incorrect { border-color: var(--red); background: var(--red-pale); }
+    .choice.incorrect .choice-letter { color: white; border-color: var(--red); background: var(--red); }
+
+    .feedback {
+      display: none;
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      line-height: 1.75;
+    }
+
+    .feedback.visible { display: block; animation: reveal .25s ease; }
+    .feedback.pending { color: #614814; background: #fff8e7; }
+    .feedback.correct { color: var(--green-dark); background: var(--green-pale); }
+    .feedback.wrong { color: #762b26; background: var(--red-pale); }
+    .feedback-title { margin-bottom: 4px; font-weight: 850; }
+
+    .card-footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 20px 28px 26px; }
+    .nav-button { min-width: 116px; border: 0; border-radius: 13px; padding: 13px 18px; cursor: pointer; font-weight: 760; transition: .18s ease; }
+    .nav-button.secondary { color: var(--muted); background: #edf0ed; }
+    .nav-button.primary { color: white; background: var(--green); box-shadow: 0 8px 20px rgba(23, 107, 82, .2); }
+    .answer-button { min-width: 180px; color: white; background: var(--green); box-shadow: 0 8px 20px rgba(23, 107, 82, .2); }
+    #prevButton { justify-self: start; }
+    #nextButton { justify-self: end; }
+    .nav-button:hover:not(:disabled) { transform: translateY(-1px); }
+    .nav-button:disabled { opacity: .35; cursor: default; }
+
+    .result-card { display: none; border-radius: 28px; padding: 42px; text-align: center; }
+    .result-card.visible { display: block; animation: reveal .3s ease; }
+    .result-icon { font-size: 42px; }
+    .result-card h2 { margin: 12px 0 6px; font-size: 30px; }
+    .result-copy { color: var(--muted); }
+    .score { margin: 28px 0 8px; color: var(--green); font-size: 66px; line-height: 1; font-weight: 900; letter-spacing: -.05em; }
+    .score small { color: var(--muted); font-size: 22px; letter-spacing: 0; }
+    .result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+    @keyframes reveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 780px) {
+      .app-shell { width: min(100% - 20px, 700px); padding-top: 16px; }
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; order: 2; }
+      .question-grid { grid-template-columns: repeat(10, 1fr); }
+      .question-body { padding: 24px 20px 28px; }
+      .card-header, .card-footer { padding-left: 20px; padding-right: 20px; }
+    }
+
+    @media (max-width: 520px) {
+      .app-shell { width: 100%; padding: 12px 10px 28px; }
+      .topbar { gap: 10px; margin-bottom: 16px; }
+      .brand-sub { display: none; }
+      .reset-button { padding: 9px 12px; font-size: 12px; }
+      .exam-tabs { width: 100%; margin-bottom: 14px; gap: 5px; }
+      .exam-tab { flex: 1; min-width: 0; padding: 11px 6px; }
+      .quiz-card, .sidebar, .result-card { border-radius: 20px; }
+      .card-header { padding-top: 16px; padding-bottom: 16px; }
+      .stem { font-size: 19px; line-height: 1.62; }
+      pre { margin-top: 16px; padding: 14px; font-size: 12px; }
+      .question-grid { grid-template-columns: repeat(8, 1fr); }
+      .choices { gap: 10px; margin-top: 22px; }
+      .choice { min-height: 58px; grid-template-columns: 38px minmax(0, 1fr) 20px; gap: 9px; padding: 12px; }
+      .choice-letter { width: 34px; height: 34px; }
+      .card-footer { grid-template-columns: 1fr 1fr; padding: 10px 20px 22px; }
+      .answer-button { grid-column: 1 / -1; grid-row: 1; width: 100%; min-height: 52px; }
+      #prevButton, #nextButton { grid-row: 2; width: 100%; min-width: 0; padding-left: 9px; padding-right: 9px; }
+      .feedback { margin-top: 16px; padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">Py</div>
+        <div>
+          <div class="brand-name">Python 3 実践試験</div>
+          <div class="brand-sub" id="brandSub">試験1・全40問</div>
+        </div>
+      </div>
+      <button class="reset-button" id="resetButton">最初からやり直す</button>
+    </header>
+
+    <nav class="exam-tabs" aria-label="試験を選択">
+      <button class="exam-tab active" data-exam="exam1">試験1</button>
+      <button class="exam-tab" data-exam="exam2">試験2</button>
+      <button class="exam-tab" data-exam="exam3">試験3</button>
+    </nav>
+
+    <div class="layout" id="quizLayout">
+      <aside class="sidebar">
+        <div class="progress-label"><span>回答状況</span><strong id="progressText">0 / 40</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="mini-title">Question map</p>
+        <div class="question-grid" id="questionGrid"></div>
+        <div class="legend">
+          <span><i class="dot correct"></i>正解</span>
+          <span><i class="dot wrong"></i>不正解</span>
+          <span><i class="dot"></i>未回答</span>
+        </div>
+      </aside>
+
+      <section>
+        <article class="quiz-card" id="quizCard">
+          <div class="card-header">
+            <div class="question-number"><strong id="questionNo">01</strong> / <span id="questionTotal">40</span></div>
+            <div class="topic-pill" id="topicPill"></div>
+          </div>
+          <div class="question-body">
+            <p class="instruction">最も適切なものを1つ選び、「回答する」を押してください</p>
+            <h1 class="stem" id="stem"></h1>
+            <pre id="codeBlock" hidden></pre>
+            <div class="note" id="noteBlock" hidden></div>
+            <div class="choices" id="choices"></div>
+            <div class="feedback" id="feedback" aria-live="polite"></div>
+          </div>
+          <div class="card-footer">
+            <button class="nav-button secondary" id="prevButton">← 前の問題</button>
+            <button class="nav-button answer-button" id="answerButton" disabled>回答する</button>
+            <button class="nav-button primary" id="nextButton">次の問題 →</button>
+          </div>
+        </article>
+
+        <section class="result-card" id="resultCard">
+          <div class="result-icon">🏁</div>
+          <h2>おつかれさまでした</h2>
+          <p class="result-copy" id="resultCopy">40問すべての回答が完了しました。</p>
+          <div class="score"><span id="scoreValue">0</span><small> / <span id="resultTotal">40</span></small></div>
+          <p id="scoreMessage"></p>
+          <div class="result-actions">
+            <button class="nav-button secondary" id="reviewButton">回答を見直す</button>
+            <button class="nav-button primary" id="retryButton">もう一度挑戦</button>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <script src="./実践_questions.js"></script>
+  <script src="./試験2_questions.js"></script>
+  <script src="./試験3_questions.js"></script>
+  <script>
+    const letters = ["A", "B", "C", "D"];
+    const exams = {
+      exam1: { label: "試験1", questions, storageKey: "pythonPracticalQuizState:exam1" },
+      exam2: { label: "試験2", questions: exam2Questions, storageKey: "pythonPracticalQuizState:exam2" },
+      exam3: { label: "試験3", questions: exam3Questions, storageKey: "pythonPracticalQuizState:exam3" }
+    };
+    const states = Object.fromEntries(Object.entries(exams).map(([id, exam]) => [id, {
+      current: 0,
+      answers: Array(exam.questions.length).fill(null),
+      pending: Array(exam.questions.length).fill(null)
+    }]));
+    let activeExamId = localStorage.getItem("pythonPracticalActiveExam") || "exam1";
+    if (!exams[activeExamId]) activeExamId = "exam1";
+    let activeQuestions = exams[activeExamId].questions;
+    let state = states[activeExamId];
+
+    const $ = id => document.getElementById(id);
+    const elements = {
+      questionNo: $("questionNo"), topicPill: $("topicPill"), stem: $("stem"),
+      codeBlock: $("codeBlock"), noteBlock: $("noteBlock"), choices: $("choices"),
+      feedback: $("feedback"), progressText: $("progressText"), progressFill: $("progressFill"),
+      questionGrid: $("questionGrid"), prevButton: $("prevButton"), nextButton: $("nextButton"),
+      answerButton: $("answerButton"),
+      quizCard: $("quizCard"), resultCard: $("resultCard"), scoreValue: $("scoreValue"),
+      scoreMessage: $("scoreMessage"), brandSub: $("brandSub"), questionTotal: $("questionTotal"),
+      resultTotal: $("resultTotal"), resultCopy: $("resultCopy")
+    };
+
+    function loadState(examId) {
+      try {
+        const exam = exams[examId];
+        const legacy = examId === "exam1" ? localStorage.getItem("pythonPracticalQuizState") : null;
+        const saved = JSON.parse(localStorage.getItem(exam.storageKey) || legacy);
+        if (saved && Array.isArray(saved.answers) && saved.answers.length === exam.questions.length) {
+          states[examId].answers = saved.answers;
+          if (Array.isArray(saved.pending) && saved.pending.length === exam.questions.length) {
+            states[examId].pending = saved.pending.map((value, index) => saved.answers[index] === null ? value : null);
+          }
+          states[examId].current = Math.min(Math.max(Number(saved.current) || 0, 0), exam.questions.length - 1);
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(exams[activeExamId].storageKey, JSON.stringify(state));
+      localStorage.setItem("pythonPracticalActiveExam", activeExamId);
+    }
+
+    function selectExam(examId) {
+      if (!exams[examId]) return;
+      activeExamId = examId;
+      activeQuestions = exams[examId].questions;
+      state = states[examId];
+      document.querySelectorAll(".exam-tab").forEach(tab => {
+        const active = tab.dataset.exam === examId;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      elements.brandSub.textContent = `${exams[examId].label}・全${activeQuestions.length}問`;
+      elements.questionTotal.textContent = activeQuestions.length;
+      elements.resultTotal.textContent = activeQuestions.length;
+      elements.resultCopy.textContent = `${activeQuestions.length}問すべての回答が完了しました。`;
+      saveState();
+      renderQuestion();
+    }
+
+    function renderGrid() {
+      elements.questionGrid.innerHTML = "";
+      activeQuestions.forEach((question, index) => {
+        const button = document.createElement("button");
+        const selected = state.answers[index];
+        button.className = "jump-button";
+        if (index === state.current) button.classList.add("current");
+        if (selected !== null) button.classList.add(selected === question.answer ? "answered" : "wrong");
+        button.textContent = index + 1;
+        button.setAttribute("aria-label", `問題${index + 1}`);
+        button.addEventListener("click", () => { state.current = index; renderQuestion(); });
+        elements.questionGrid.appendChild(button);
+      });
+    }
+
+    function renderQuestion() {
+      const question = activeQuestions[state.current];
+      const answered = state.answers[state.current];
+      const pending = state.pending[state.current];
+      elements.quizCard.style.display = "block";
+      elements.resultCard.classList.remove("visible");
+      elements.questionNo.textContent = String(state.current + 1).padStart(2, "0");
+      elements.topicPill.textContent = question.topic;
+      elements.stem.textContent = question.stem;
+      elements.codeBlock.hidden = !question.code;
+      elements.codeBlock.textContent = question.code || "";
+      elements.noteBlock.hidden = !question.note;
+      elements.noteBlock.textContent = question.note || "";
+      elements.choices.innerHTML = "";
+
+      question.choices.forEach((choiceText, index) => {
+        const button = document.createElement("button");
+        button.className = "choice";
+        button.disabled = answered !== null;
+        if (answered === null && pending === index) button.classList.add("selected");
+        if (answered !== null && index === question.answer) button.classList.add("correct");
+        if (answered === index && index !== question.answer) button.classList.add("incorrect");
+        button.innerHTML = `<span class="choice-letter">${letters[index]}</span><span class="choice-text"></span><span class="choice-icon"></span>`;
+        button.querySelector(".choice-text").textContent = choiceText;
+        button.setAttribute("aria-pressed", String(answered === null && pending === index));
+        if (answered !== null && index === question.answer) button.querySelector(".choice-icon").textContent = "✓";
+        if (answered === index && index !== question.answer) button.querySelector(".choice-icon").textContent = "×";
+        button.addEventListener("click", () => selectChoice(index));
+        elements.choices.appendChild(button);
+      });
+
+      if (answered === null && pending === null) {
+        elements.feedback.className = "feedback";
+        elements.feedback.innerHTML = "";
+      } else if (answered === null) {
+        elements.feedback.className = "feedback visible pending";
+        elements.feedback.innerHTML = `<div class="feedback-title">${letters[pending]} を選択中</div><div>選択を変更することもできます。決まったら「回答する」を押してください。</div>`;
+      } else {
+        const correct = answered === question.answer;
+        elements.feedback.className = `feedback visible ${correct ? "correct" : "wrong"}`;
+        elements.feedback.innerHTML = `<div class="feedback-title">${correct ? "正解です！" : `不正解｜正解は ${letters[question.answer]}`}</div><div></div>`;
+        elements.feedback.lastElementChild.textContent = question.explanation;
+      }
+
+      elements.prevButton.disabled = state.current === 0;
+      elements.answerButton.disabled = answered !== null || pending === null;
+      elements.answerButton.textContent = answered !== null ? "回答済み" : "回答する";
+      elements.nextButton.textContent = state.current === activeQuestions.length - 1 ? "結果を見る →" : "次の問題 →";
+      updateProgress();
+      renderGrid();
+      saveState();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectChoice(index) {
+      if (state.answers[state.current] !== null) return;
+      state.pending[state.current] = index;
+      renderQuestion();
+    }
+
+    function submitAnswer() {
+      if (state.answers[state.current] !== null) return;
+      const selected = state.pending[state.current];
+      if (selected === null) return;
+      state.answers[state.current] = selected;
+      state.pending[state.current] = null;
+      renderQuestion();
+    }
+
+    function updateProgress() {
+      const answered = state.answers.filter(value => value !== null).length;
+      elements.progressText.textContent = `${answered} / ${activeQuestions.length}`;
+      elements.progressFill.style.width = `${answered / activeQuestions.length * 100}%`;
+    }
+
+    function showResults() {
+      const unanswered = state.answers.findIndex(value => value === null);
+      if (unanswered !== -1) {
+        state.current = unanswered;
+        renderQuestion();
+        elements.feedback.className = "feedback visible wrong";
+        elements.feedback.innerHTML = `<div class="feedback-title">まだ未回答の問題があります</div><div>この問題に回答してから結果を確認してください。</div>`;
+        return;
+      }
+      const score = state.answers.reduce((sum, answer, index) => sum + (answer === activeQuestions[index].answer ? 1 : 0), 0);
+      elements.scoreValue.textContent = score;
+      const rate = score / activeQuestions.length;
+      elements.scoreMessage.textContent = rate >= .9 ? "すばらしい成績です。知識がしっかり定着しています。" : rate >= .7 ? "合格圏が見えてきました。間違えた問題を見直しましょう。" : "解説を確認しながら、もう一度取り組んでみましょう。";
+      elements.quizCard.style.display = "none";
+      elements.resultCard.classList.add("visible");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetQuiz() {
+      if (!confirm("回答をすべて消して、最初からやり直しますか？")) return;
+      state.current = 0;
+      state.answers.fill(null);
+      state.pending.fill(null);
+      localStorage.removeItem(exams[activeExamId].storageKey);
+      if (activeExamId === "exam1") localStorage.removeItem("pythonPracticalQuizState");
+      renderQuestion();
+    }
+
+    elements.prevButton.addEventListener("click", () => {
+      if (state.current > 0) { state.current--; renderQuestion(); }
+    });
+    elements.nextButton.addEventListener("click", () => {
+      if (state.current < activeQuestions.length - 1) { state.current++; renderQuestion(); }
+      else showResults();
+    });
+    elements.answerButton.addEventListener("click", submitAnswer);
+    $("resetButton").addEventListener("click", resetQuiz);
+    $("retryButton").addEventListener("click", resetQuiz);
+    $("reviewButton").addEventListener("click", () => { state.current = 0; renderQuestion(); });
+
+    document.querySelectorAll(".exam-tab").forEach(tab => {
+      tab.addEventListener("click", () => selectExam(tab.dataset.exam));
+    });
+
+    Object.keys(exams).forEach(loadState);
+    selectExam(activeExamId);
+  </script>
+</body>
+</html>
